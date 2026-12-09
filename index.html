@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聽覺超載體驗播放器（教室學用品實境版）</title>
+  <style>
+    /* ==========================================================================
+       1. 韓系極簡 × 高對比莫蘭迪色彩系統（100% 離線、無外部資源依賴）
+       ========================================================================== */
+    :root {
+      --bg-page: #E5DFD3;          /* 加深燕麥亞麻底色，提升卡片對比 */
+      --bg-card: #FFFFFF;          /* 純白卡片底色 */
+      --bg-subtle: #F2EFE9;        /* 淺亞麻灰底區塊 */
+      --border: #BEB5A5;           /* 清晰莫蘭迪暖灰邊框 */
+      --border-soft: #D6CFC2;
+
+      --text-main: #292623;        /* 高對比深炭褐文字 */
+      --text-secondary: #5A544C;   /* 次要說明文字 */
+      --text-muted: #7C756B;
+
+      --primary: #4C697E;          /* 深霧霾藍 */
+      --primary-hover: #3B5365;
+      --primary-soft: #DCE6EE;
+
+      --secondary: #4F7162;        /* 深鼠尾草綠 */
+      --secondary-hover: #3E5A4E;
+      --secondary-soft: #DCEAE3;
+
+      --danger: #B35952;           /* 深乾燥玫瑰陶紅 */
+      --danger-hover: #96453F;
+      --danger-soft: #F4DFDD;
+
+      --warning: #A67942;          /* 深暖沙琥珀 */
+      --warning-soft: #F3E6D5;
+
+      --purple: #675C82;           /* 深莫蘭迪紫灰 */
+      --purple-soft: #E5E1EE;
+
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 3px 12px rgba(41, 38, 35, 0.08);
+      --shadow-md: 0 8px 24px rgba(41, 38, 35, 0.12);
+
+      --font-sans: "PingFang TC", "Microsoft JhengHei", "Heiti TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       2. 頂部標題與狀態列
+       ========================================================================== */
+    .header {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .header-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.active {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger-hover);
+    }
+
+    .status-pill.done {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: var(--secondary-hover);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.active .status-dot {
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.45; }
+    }
+
+    /* 提示訊息列 */
+    .toast-bar {
+      display: none;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--text-main);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-bar.show {
+      display: flex;
+    }
+
+    .toast-close {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       3. 雙欄主版面
+       ========================================================================== */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mixer-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       4. 主控按鈕
+       ========================================================================== */
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-hero {
+      padding: 15px 12px;
+      font-size: 1.02rem;
+      min-height: 56px;
+    }
+
+    .btn-random {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(76, 105, 126, 0.28);
+    }
+
+    .btn-random:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-replay {
+      background: var(--secondary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 113, 98, 0.28);
+    }
+
+    .btn-replay:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .btn-stop {
+      background: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(179, 89, 82, 0.28);
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-sm:hover:not(:disabled) {
+      background: #E3DDD2;
+    }
+
+    /* ==========================================================================
+       5. 關主核對答案區（五種學用品高對比色票）
+       ========================================================================== */
+    .answer-box {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-height: 144px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .answer-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 1.15rem;
+      border: 1.5px solid;
+    }
+
+    .chip-chinese {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #7D322C;
+    }
+
+    .chip-math {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #2B4254;
+    }
+
+    .chip-pencil {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: #6F4C20;
+    }
+
+    .chip-ruler {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: #2F4B3F;
+    }
+
+    .chip-eraser {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: #423958;
+    }
+
+    .answer-script {
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-card);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .answer-empty {
+      text-align: center;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .answer-shield {
+      position: absolute;
+      inset: 0;
+      background: rgba(41, 38, 35, 0.94);
+      color: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      padding: 14px;
+      z-index: 5;
+    }
+
+    .answer-box.hidden-mode .answer-shield {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       6. 8 組題庫按鈕
+       ========================================================================== */
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .q-btn {
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .q-btn.used {
+      background: #E6E1D8;
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    .q-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      border-style: solid;
+      box-shadow: 0 4px 12px rgba(76, 105, 126, 0.25);
+    }
+
+    .q-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    /* ==========================================================================
+       7. 難度預設與混音微調（右欄）
+       ========================================================================== */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-preset {
+      padding: 11px 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-preset.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(76, 105, 126, 0.25);
+    }
+
+    .btn-preset.preset-high.active {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(179, 89, 82, 0.25);
+    }
+
+    .preset-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .preset-meta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .slider-val {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #D8D1C5;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(41, 38, 35, 0.25);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      gap: 10px;
+    }
+
+    .toggle-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .toggle-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #C7C0B4;
+      transition: 0.22s;
+      border-radius: 999px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: #FFFFFF;
+      transition: 0.22s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(41, 38, 35, 0.2);
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: var(--secondary);
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translateX(20px);
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+    }
+
+    .btn-test {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--warning-soft);
+      color: #6E4B1F;
+      border: 1.5px solid var(--warning);
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+    }
+
+    .btn-test:hover:not(:disabled) {
+      background: #EAD6BC;
+    }
+
+    @media (max-width: 920px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .primary-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+      .question-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 頂部標題列 -->
+    <header class="header">
+      <div class="header-left">
+        <div class="header-icon" aria-hidden="true">🎒</div>
+        <div>
+          <h1 class="header-title">聽覺超載體驗播放器（教室學用品實境版）</h1>
+          <div class="header-subtitle">特教宣導第二關：國語課本・數學課本・鉛筆・尺・橡皮擦</div>
+        </div>
+      </div>
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">準備就緒，請出題</span>
+      </div>
+    </header>
+
+    <!-- 提示訊息列 -->
+    <div class="toast-bar" id="toast-bar" role="status">
+      <span id="toast-msg"></span>
+      <button type="button" class="toast-close" id="toast-close">知道了</button>
+    </div>
+
+    <div class="layout-grid">
+      <!-- 左欄：主控按鈕 ＋ 關主核對答案區 ＋ 8 組題庫 -->
+      <div class="column">
+        <section class="card">
+          <div class="primary-actions">
+            <button type="button" class="btn btn-hero btn-random" id="btn-random">
+              🎲 隨機出一題（不連號）
+            </button>
+            <button type="button" class="btn btn-hero btn-replay" id="btn-replay" disabled>
+              🔁 重播這題
+            </button>
+            <button type="button" class="btn btn-hero btn-stop" id="btn-stop">
+              ⏹️ 立即停止
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">✅ 關主核對答案區 <span id="current-q-tag" style="color:var(--primary);"></span></h2>
+            <button type="button" class="btn btn-sm" id="btn-toggle-answer">
+              👁️ 隱藏答案（防偷看）
+            </button>
+          </div>
+          <div class="answer-box" id="answer-box">
+            <div class="answer-items" id="answer-items">
+              <div class="answer-empty">點選上方「🎲 隨機出一題」或下方題號開始播放</div>
+            </div>
+            <div class="answer-script" id="answer-script" style="display:none;"></div>
+            <div class="answer-shield">
+              <div style="font-size:1.25rem; font-weight:800;">🙈 答案已隱藏</div>
+              <div style="font-size:0.86rem; opacity:0.9;">防止闖關學生偷看，請按右上角「顯示答案」核對</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📋 8 組學用品題庫（1～5雙物品 / 6～8三物品）</h2>
+            <button type="button" class="btn btn-sm" id="btn-clear-used">
+              🔄 清除已出題標記
+            </button>
+          </div>
+          <div class="question-grid" id="question-grid"></div>
+        </section>
+      </div>
+
+      <!-- 右欄：難度預設與混音微調 -->
+      <div class="column">
+        <section class="card mixer-card">
+          <div class="control-group">
+            <div>
+              <div class="preset-label">🎯 一鍵切換難度預設（語速統一 1.00x）</div>
+              <div class="preset-grid" id="preset-grid">
+                <button type="button" class="btn-preset" data-preset="low">
+                  <span class="preset-title">🌱 低難度</span>
+                  <span class="preset-meta">人聲90%・噪音75%</span>
+                </button>
+                <button type="button" class="btn-preset active" data-preset="mid">
+                  <span class="preset-title">🔥 中難度</span>
+                  <span class="preset-meta">人聲75%・噪音100%</span>
+                </button>
+                <button type="button" class="btn-preset preset-high" data-preset="high">
+                  <span class="preset-title">💀 高難度</span>
+                  <span class="preset-meta">人聲61%・噪音125%</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 指令人聲音量（上限 150%，預設 75%） -->
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="slider-speech-vol">🗣️ 指令人聲音量（上限 150%）</label>
+                <span class="slider-val" id="val-speech-vol">75%</span>
+              </div>
+              <input type="range" id="slider-speech-vol" min="20" max="150" value="75" />
+            </div>
+
+            <!-- 背景噪音音量（上限 150%，預設 100%） -->
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="slider-noise-vol">🌪️ 教室背景噪音（上限 150%）</label>
+                <span class="slider-val" id="val-noise-vol">100%</span>
+              </div>
+              <input type="range" id="slider-noise-vol" min="0" max="150" value="100" />
+            </div>
+
+            <!-- 老師播報語速（預設統一 1.00x） -->
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="slider-speech-rate">⚡ 老師播報語速</label>
+                <span class="slider-val" id="val-speech-rate">1.00x</span>
+              </div>
+              <input type="range" id="slider-speech-rate" min="0.8" max="1.4" step="0.05" value="1.00" />
+            </div>
+
+            <!-- 台灣國小上下課鐘聲 -->
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">🔔 台灣國小上下課鐘聲</div>
+                <div class="toggle-desc">西敏寺校園鐘聲干擾</div>
+              </div>
+              <label class="switch" aria-label="開啟或關閉台灣國小上下課鐘聲">
+                <input type="checkbox" id="toggle-bell" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <!-- 校園突發吵雜聲（不含人聲） -->
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">🏫 校園突發吵雜聲</div>
+                <div class="toggle-desc">電風扇、群聊共振、哨音、拍球、拉椅子、按原子筆、廣播聲</div>
+              </div>
+              <label class="switch" aria-label="開啟或關閉校園突發吵雜聲">
+                <input type="checkbox" id="toggle-sharp" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <!-- 中文語音選擇 -->
+            <div class="slider-row">
+              <div class="slider-header">
+                <label for="select-voice">🎙️ 播報語音（優先台灣中文 zh-TW）</label>
+              </div>
+              <select id="select-voice" class="select-input">
+                <option value="">載入系統語音中...</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-test" id="btn-test-noise">
+            🔊 測試噪音 3 秒（微調現場喇叭音量用）
+          </button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 五種學用品視覺定義（僅限：國語課本、數學課本、鉛筆、尺、橡皮擦）
+      const ITEM_META = {
+        chinese: { label: '國語課本', icon: '📖', cls: 'chip-chinese' },
+        math:    { label: '數學課本', icon: '📘', cls: 'chip-math' },
+        pencil:  { label: '鉛筆',     icon: '✏️', cls: 'chip-pencil' },
+        ruler:   { label: '尺',       icon: '📏', cls: 'chip-ruler' },
+        eraser:  { label: '橡皮擦',   icon: '🧽', cls: 'chip-eraser' }
+      };
+
+      // 8 組題庫（第 1～5 題雙物品，第 6～8 題三物品，均不報數量）
+      const QUESTIONS = [
+        { id: 1, typeLabel: '雙物品', items: ['chinese', 'pencil'],          text: '請拿出國語課本和鉛筆。' },
+        { id: 2, typeLabel: '雙物品', items: ['math', 'ruler'],            text: '請拿出數學課本和尺。' },
+        { id: 3, typeLabel: '雙物品', items: ['pencil', 'eraser'],         text: '請拿出鉛筆和橡皮擦。' },
+        { id: 4, typeLabel: '雙物品', items: ['chinese', 'eraser'],        text: '請拿出國語課本和橡皮擦。' },
+        { id: 5, typeLabel: '雙物品', items: ['math', 'pencil'],           text: '請拿出數學課本和鉛筆。' },
+        { id: 6, typeLabel: '三物品', items: ['chinese', 'pencil', 'eraser'], text: '請拿出國語課本、鉛筆，還有橡皮擦。' },
+        { id: 7, typeLabel: '三物品', items: ['math', 'ruler', 'pencil'],  text: '請拿出數學課本、尺，還有鉛筆。' },
+        { id: 8, typeLabel: '三物品', items: ['chinese', 'math', 'ruler'], text: '請拿出國語課本、數學課本，還有尺。' }
+      ];
+
+      // 三段難度預設（語速統一 1.00x；低噪 75%、中聲 75% 噪 100%、高聲 61% 噪 125%）
+      const DIFFICULTY_PRESETS = {
+        low:  { name: '低難度', speechVolume: 0.90, noiseVolume: 0.75, speechRate: 1.00 },
+        mid:  { name: '中難度', speechVolume: 0.75, noiseVolume: 1.00, speechRate: 1.00 },
+        high: { name: '高難度', speechVolume: 0.61, noiseVolume: 1.25, speechRate: 1.00 }
+      };
+
+      const state = {
+        currentItem: null,
+        lastQuestionId: null,
+        usedIds: new Set(),
+        isAnswerHidden: false,
+        playSessionId: 0,
+        timers: [],
+
+        activePreset: 'mid',
+        noiseVolume: 1.00,
+        speechVolume: 0.75,
+        speechRate: 1.00,
+        bellEnabled: true,
+        sharpEnabled: true,
+
+        voices: [],
+        selectedVoiceURI: '',
+        activeUtterance: null
+      };
+
+      const dom = {
+        statusPill: document.getElementById('status-pill'),
+        statusText: document.getElementById('status-text'),
+        toastBar: document.getElementById('toast-bar'),
+        toastMsg: document.getElementById('toast-msg'),
+        toastClose: document.getElementById('toast-close'),
+
+        btnRandom: document.getElementById('btn-random'),
+        btnReplay: document.getElementById('btn-replay'),
+        btnStop: document.getElementById('btn-stop'),
+
+        currentQTag: document.getElementById('current-q-tag'),
+        btnToggleAnswer: document.getElementById('btn-toggle-answer'),
+        answerBox: document.getElementById('answer-box'),
+        answerItems: document.getElementById('answer-items'),
+        answerScript: document.getElementById('answer-script'),
+
+        questionGrid: document.getElementById('question-grid'),
+        btnClearUsed: document.getElementById('btn-clear-used'),
+
+        presetBtns: document.querySelectorAll('.btn-preset'),
+        sliderNoiseVol: document.getElementById('slider-noise-vol'),
+        valNoiseVol: document.getElementById('val-noise-vol'),
+        sliderSpeechVol: document.getElementById('slider-speech-vol'),
+        valSpeechVol: document.getElementById('val-speech-vol'),
+        sliderSpeechRate: document.getElementById('slider-speech-rate'),
+        valSpeechRate: document.getElementById('val-speech-rate'),
+        toggleBell: document.getElementById('toggle-bell'),
+        toggleSharp: document.getElementById('toggle-sharp'),
+        selectVoice: document.getElementById('select-voice'),
+        btnTestNoise: document.getElementById('btn-test-noise')
+      };
+
+      let toastTimer = null;
+      function showToast(message) {
+        dom.toastMsg.textContent = message;
+        dom.toastBar.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastBar.classList.remove('show');
+        }, 3500);
+      }
+
+      /* ======================================================================
+         台灣校園多層次環境噪音引擎（不含人聲；含 iPad Safari 喚醒解鎖）
+         ====================================================================== */
+      const audioEngine = {
+        ctx: null,
+        masterGain: null,
+        compressor: null,
+        activeNodes: [],
+        bellTimer: null,
+        bellStep: 0,
+        sharpTimer: null,
+        pinkBuffer: null,
+        whiteBuffer: null,
+
+        ensureContext() {
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+              navigator.audioSession.type = 'playback';
+            }
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) {
+                showToast('此瀏覽器不支援 Web Audio API。');
+                return null;
+              }
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            // 播放 1 幀無聲緩衝區，強制喚醒 iPad 硬體音訊通道
+            const silentBuf = this.ctx.createBuffer(1, 1, 22050);
+            const silentSrc = this.ctx.createBufferSource();
+            silentSrc.buffer = silentBuf;
+            silentSrc.connect(this.ctx.destination);
+            silentSrc.start(0);
+            return this.ctx;
+          } catch (err) {
+            showToast('啟動音效引擎時發生錯誤，請再按一次。');
+            return null;
+          }
+        },
+
+        ensureNoiseBuffers(ctx) {
+          if (!this.pinkBuffer) {
+            const length = ctx.sampleRate * 4;
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const output = buffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+              b6 = white * 0.115926;
+            }
+            this.pinkBuffer = buffer;
+          }
+
+          if (!this.whiteBuffer) {
+            const length = ctx.sampleRate * 3;
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const output = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+              output[i] = Math.random() * 2 - 1;
+            }
+            this.whiteBuffer = buffer;
+          }
+        },
+
+        startNoise(duckMultiplier = 1.0) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          this.stopNoiseImmediate();
+
+          const now = ctx.currentTime;
+          this.compressor = ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-14, now);
+          this.compressor.knee.setValueAtTime(18, now);
+          this.compressor.ratio.setValueAtTime(6, now);
+          this.compressor.attack.setValueAtTime(0.004, now);
+          this.compressor.release.setValueAtTime(0.15, now);
+          this.compressor.connect(ctx.destination);
+
+          this.masterGain = ctx.createGain();
+          const targetGain = Math.max(0.0001, state.noiseVolume * duckMultiplier);
+          this.masterGain.gain.setValueAtTime(0.0001, now);
+          this.masterGain.gain.linearRampToValueAtTime(targetGain, now + 0.1);
+          this.masterGain.connect(this.compressor);
+
+          this.ensureNoiseBuffers(ctx);
+
+          // 層級 1：電風扇與冷氣低頻嗡嗡聲
+          const fanNoise = ctx.createBufferSource();
+          fanNoise.buffer = this.pinkBuffer;
+          fanNoise.loop = true;
+
+          const fanFilter = ctx.createBiquadFilter();
+          fanFilter.type = 'lowpass';
+          fanFilter.frequency.value = 200;
+
+          const fanGain = ctx.createGain();
+          fanGain.gain.value = 0.62;
+
+          fanNoise.connect(fanFilter);
+          fanFilter.connect(fanGain);
+          fanGain.connect(this.masterGain);
+          fanNoise.start(now);
+          this.activeNodes.push(fanNoise);
+
+          const humOsc1 = ctx.createOscillator();
+          humOsc1.type = 'sine';
+          humOsc1.frequency.value = 60;
+          const humOsc2 = ctx.createOscillator();
+          humOsc2.type = 'triangle';
+          humOsc2.frequency.value = 120;
+          const humGain = ctx.createGain();
+          humGain.gain.value = 0.11;
+
+          humOsc1.connect(humGain);
+          humOsc2.connect(humGain);
+          humGain.connect(this.masterGain);
+          humOsc1.start(now);
+          humOsc2.start(now);
+          this.activeNodes.push(humOsc1, humOsc2);
+
+          // 層級 2：教室環境共振底噪（非人聲交談，純環境頻段起伏）
+          const babbleConfigs = [
+            { freq: 400,  q: 1.6, lfoRate: 2.3, depth: 150, ampRate: 4.1, gain: 0.45, offset: 0.0 },
+            { freq: 400,  q: 2.4, lfoRate: 3.1, depth: 190, ampRate: 5.3, gain: 0.34, offset: 1.7 },
+            { freq: 1000, q: 1.9, lfoRate: 2.9, depth: 320, ampRate: 4.8, gain: 0.44, offset: 0.6 },
+            { freq: 1000, q: 2.8, lfoRate: 3.8, depth: 380, ampRate: 6.1, gain: 0.32, offset: 2.3 },
+            { freq: 2000, q: 2.2, lfoRate: 3.5, depth: 460, ampRate: 5.5, gain: 0.30, offset: 1.1 }
+          ];
+
+          babbleConfigs.forEach((cfg) => {
+            const src = ctx.createBufferSource();
+            src.buffer = this.pinkBuffer;
+            src.loop = true;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = cfg.freq;
+            bp.Q.value = cfg.q;
+
+            const freqLfo = ctx.createOscillator();
+            freqLfo.type = 'sine';
+            freqLfo.frequency.value = cfg.lfoRate;
+            const freqDepth = ctx.createGain();
+            freqDepth.gain.value = cfg.depth;
+            freqLfo.connect(freqDepth);
+            freqDepth.connect(bp.frequency);
+
+            const ampLfo = ctx.createOscillator();
+            ampLfo.type = 'sine';
+            ampLfo.frequency.value = cfg.ampRate;
+            const ampDepth = ctx.createGain();
+            ampDepth.gain.value = cfg.gain * 0.45;
+
+            const layerGain = ctx.createGain();
+            layerGain.gain.value = cfg.gain;
+            ampLfo.connect(ampDepth);
+            ampDepth.connect(layerGain.gain);
+
+            src.connect(bp);
+            bp.connect(layerGain);
+            layerGain.connect(this.masterGain);
+
+            src.start(now, cfg.offset);
+            freqLfo.start(now);
+            ampLfo.start(now);
+            this.activeNodes.push(src, freqLfo, ampLfo);
+          });
+
+          // 層級 3：台灣國小西敏寺上下課鐘聲
+          this.bellStep = 0;
+          if (state.bellEnabled) {
+            this.scheduleSchoolBell(150);
+          }
+
+          // 層級 4：校園突發吵雜聲（哨音、拍球、拉椅子、按原子筆、廣播四音階）
+          this.scheduleSharpDistraction();
+        },
+
+        adjustDucking(duckMultiplier = 1.0) {
+          if (this.ctx && this.masterGain) {
+            const targetGain = Math.max(0.0001, state.noiseVolume * duckMultiplier);
+            this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.06);
+          }
+        },
+
+        updateVolume(vol) {
+          if (this.ctx && this.masterGain) {
+            this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.04);
+          }
+        },
+
+        scheduleSchoolBell(initialDelay) {
+          clearTimeout(this.bellTimer);
+          const melody = [
+            { freq: 659.25, nextMs: 680 },
+            { freq: 523.25, nextMs: 680 },
+            { freq: 587.33, nextMs: 680 },
+            { freq: 392.00, nextMs: 1350 },
+            { freq: 392.00, nextMs: 680 },
+            { freq: 587.33, nextMs: 680 },
+            { freq: 659.25, nextMs: 680 },
+            { freq: 523.25, nextMs: 1850 }
+          ];
+
+          const runStep = () => {
+            if (!this.masterGain || !this.ctx || !state.bellEnabled) return;
+            const note = melody[this.bellStep % melody.length];
+            this.triggerSchoolBellNote(note.freq);
+            this.bellStep++;
+            this.bellTimer = setTimeout(runStep, note.nextMs);
+          };
+
+          this.bellTimer = setTimeout(runStep, initialDelay != null ? initialDelay : 200);
+        },
+
+        triggerSchoolBellNote(freq) {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          const now = ctx.currentTime;
+
+          const partials = [
+            { ratio: 1,     gain: 0.36, decay: 1.5 },
+            { ratio: 2,     gain: 0.14, decay: 0.9 },
+            { ratio: 2.756, gain: 0.08, decay: 0.55 },
+            { ratio: 4.07,  gain: 0.04, decay: 0.3 }
+          ];
+
+          partials.forEach((p) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * p.ratio, now);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(p.gain, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + p.decay + 0.05);
+          });
+        },
+
+        scheduleSharpDistraction() {
+          clearTimeout(this.sharpTimer);
+          const delay = 650 + Math.random() * 800;
+          this.sharpTimer = setTimeout(() => {
+            if (!this.masterGain || !this.ctx) return;
+            if (state.sharpEnabled) {
+              const r = Math.random();
+              if (r < 0.24) this.triggerWhistle();
+              else if (r < 0.44) this.triggerBasketballBounce();
+              else if (r < 0.64) this.triggerChairScrape();
+              else if (r < 0.82) this.triggerPenClick();
+              else this.triggerPABroadcastChime();
+            }
+            this.scheduleSharpDistraction();
+          }, delay);
+        },
+
+        triggerWhistle() {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          const now = ctx.currentTime;
+          const dur = 0.32 + Math.random() * 0.22;
+
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2850 + Math.random() * 250, now);
+
+          const trill = ctx.createOscillator();
+          trill.type = 'sine';
+          trill.frequency.value = 34;
+          const trillDepth = ctx.createGain();
+          trillDepth.gain.value = 110;
+          trill.connect(trillDepth);
+          trillDepth.connect(osc.frequency);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.025);
+          gain.gain.setValueAtTime(0.16, now + dur - 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          trill.start(now);
+          osc.stop(now + dur + 0.02);
+          trill.stop(now + dur + 0.02);
+        },
+
+        triggerPABroadcastChime() {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const t = now + idx * 0.16;
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.22, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        },
+
+        triggerBasketballBounce() {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          const now = ctx.currentTime;
+          [0, 0.28, 0.56].forEach((offset) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(165, t);
+            osc.frequency.exponentialRampToValueAtTime(58, t + 0.11);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.65, t + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        },
+
+        triggerPenClick() {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          this.ensureNoiseBuffers(ctx);
+          const now = ctx.currentTime;
+          const clicks = Math.random() < 0.5 ? [0, 0.08, 0.17] : [0, 0.09];
+          clicks.forEach((offset, idx) => {
+            const src = ctx.createBufferSource();
+            src.buffer = this.whiteBuffer;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'bandpass';
+            hp.frequency.value = idx % 2 === 0 ? 3500 : 2700;
+            hp.Q.value = 2.6;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.75, now + offset + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.028);
+
+            src.connect(hp);
+            hp.connect(gain);
+            gain.connect(this.masterGain);
+            src.start(now + offset, Math.random() * 2, 0.032);
+          });
+        },
+
+        triggerChairScrape() {
+          const ctx = this.ctx;
+          if (!ctx || !this.masterGain) return;
+          const now = ctx.currentTime;
+          const dur = 0.25 + Math.random() * 0.22;
+
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          const startFreq = 1400 + Math.random() * 500;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(startFreq + 550, now + dur * 0.5);
+          osc.frequency.exponentialRampToValueAtTime(startFreq - 300, now + dur);
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1900;
+          bp.Q.value = 6;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+
+        stopNoise() {
+          clearTimeout(this.bellTimer);
+          this.bellTimer = null;
+          clearTimeout(this.sharpTimer);
+          this.sharpTimer = null;
+
+          if (!this.ctx || !this.masterGain) {
+            this.activeNodes = [];
+            return;
+          }
+
+          const now = this.ctx.currentTime;
+          const oldMaster = this.masterGain;
+          const oldComp = this.compressor;
+          const oldNodes = this.activeNodes;
+          this.masterGain = null;
+          this.compressor = null;
+          this.activeNodes = [];
+
+          try {
+            oldMaster.gain.cancelScheduledValues(now);
+            oldMaster.gain.setValueAtTime(oldMaster.gain.value, now);
+            oldMaster.gain.linearRampToValueAtTime(0.0001, now + 0.09);
+            setTimeout(() => {
+              oldNodes.forEach((n) => {
+                try { n.stop(); } catch (e) {}
+                try { n.disconnect(); } catch (e) {}
+              });
+              try { oldMaster.disconnect(); } catch (e) {}
+              if (oldComp) {
+                try { oldComp.disconnect(); } catch (e) {}
+              }
+            }, 110);
+          } catch (e) {}
+        },
+
+        stopNoiseImmediate() {
+          clearTimeout(this.bellTimer);
+          this.bellTimer = null;
+          clearTimeout(this.sharpTimer);
+          this.sharpTimer = null;
+          this.activeNodes.forEach((n) => {
+            try { n.stop(); } catch (e) {}
+            try { n.disconnect(); } catch (e) {}
+          });
+          this.activeNodes = [];
+          if (this.masterGain) {
+            try { this.masterGain.disconnect(); } catch (e) {}
+            this.masterGain = null;
+          }
+          if (this.compressor) {
+            try { this.compressor.disconnect(); } catch (e) {}
+            this.compressor = null;
+          }
+        }
+      };
+
+      function unlockIOSSpeech() {
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const primer = new SpeechSynthesisUtterance(' ');
+            primer.lang = 'zh-TW';
+            primer.volume = 0;
+            window.speechSynthesis.speak(primer);
+          } catch (e) {}
+        }
+      }
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) {
+          dom.selectVoice.innerHTML = '<option value="">此瀏覽器不支援語音播報</option>';
+          return;
+        }
+        const allVoices = window.speechSynthesis.getVoices() || [];
+        state.voices = allVoices;
+        if (allVoices.length === 0) {
+          dom.selectVoice.innerHTML = '<option value="">使用系統預設中文語音 (zh-TW)</option>';
+          return;
+        }
+
+        const sorted = [...allVoices].sort((a, b) => {
+          const score = (v) => {
+            const lang = (v.lang || '').toLowerCase();
+            if (lang === 'zh-tw' || lang === 'zh_tw') return 3;
+            if (lang.startsWith('zh-hant')) return 2;
+            if (lang.startsWith('zh')) return 1;
+            return 0;
+          };
+          return score(b) - score(a);
+        });
+
+        dom.selectVoice.innerHTML = '';
+        sorted.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          dom.selectVoice.appendChild(opt);
+        });
+
+        if (!state.selectedVoiceURI || !sorted.some((v) => v.voiceURI === state.selectedVoiceURI)) {
+          state.selectedVoiceURI = sorted[0].voiceURI;
+        }
+        dom.selectVoice.value = state.selectedVoiceURI;
+      }
+
+      function setStatus(type, text) {
+        dom.statusPill.className = 'status-pill ' + (type || '');
+        dom.statusText.textContent = text;
+      }
+
+      function clearTimers() {
+        state.timers.forEach((id) => clearTimeout(id));
+        state.timers = [];
+      }
+
+      function stopAll(resetLabel = true) {
+        state.playSessionId++;
+        clearTimers();
+        audioEngine.stopNoise();
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        state.activeUtterance = null;
+        if (resetLabel) {
+          setStatus('', '準備就緒，請出題');
+        }
+      }
+
+      function playItem(item) {
+        audioEngine.ensureContext();
+        unlockIOSSpeech();
+        stopAll(false);
+
+        const sessionId = ++state.playSessionId;
+        state.currentItem = item;
+        state.lastQuestionId = item.id;
+        state.usedIds.add(item.id);
+
+        dom.btnReplay.disabled = false;
+        renderQuestionButtons();
+        renderAnswerArea(item);
+
+        setStatus('active', `第 ${item.id} 題播放中...`);
+
+        // 階段 1：前導噪音 1.5 秒
+        audioEngine.startNoise(1.0);
+
+        const t1 = setTimeout(() => {
+          if (sessionId !== state.playSessionId) return;
+
+          // 當人聲滑桿超過 100% 時，自動等比例壓低背景噪音增強人聲穿透力
+          const duck = state.speechVolume > 1.0 ? Math.max(0.55, 1 - (state.speechVolume - 1) * 0.7) : 1.0;
+          audioEngine.adjustDucking(duck);
+
+          const finishSpeechPhase = () => {
+            if (sessionId !== state.playSessionId) return;
+            audioEngine.adjustDucking(1.0);
+
+            // 階段 3：尾段噪音 1.5 秒
+            const t2 = setTimeout(() => {
+              if (sessionId !== state.playSessionId) return;
+              audioEngine.stopNoise();
+              setStatus('done', '播放完成，請核對物品！');
+            }, 1500);
+            state.timers.push(t2);
+          };
+
+          if (!('speechSynthesis' in window)) {
+            showToast('此瀏覽器不支援語音合成，請關主口頭唸出指令。');
+            const tFallback = setTimeout(finishSpeechPhase, 3000);
+            state.timers.push(tFallback);
+            return;
+          }
+
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(item.text);
+            utter.lang = 'zh-TW';
+            utter.volume = Math.min(1.0, state.speechVolume);
+            utter.rate = state.speechRate;
+
+            const chosen = state.voices.find((v) => v.voiceURI === state.selectedVoiceURI);
+            if (chosen) {
+              utter.voice = chosen;
+            }
+
+            let done = false;
+            const safeFinish = () => {
+              if (done) return;
+              done = true;
+              clearTimeout(safetyTimer);
+              finishSpeechPhase();
+            };
+
+            utter.onend = safeFinish;
+            utter.onerror = safeFinish;
+
+            const estMs = Math.max(5500, (item.text.length * 300) / state.speechRate + 2500);
+            const safetyTimer = setTimeout(safeFinish, estMs);
+            state.timers.push(safetyTimer);
+
+            state.activeUtterance = utter;
+            window.speechSynthesis.speak(utter);
+          } catch (err) {
+            showToast('語音播報發生錯誤，請檢查系統語音設定。');
+            finishSpeechPhase();
+          }
+        }, 1500);
+
+        state.timers.push(t1);
+      }
+
+      function testNoiseThreeSeconds() {
+        audioEngine.ensureContext();
+        stopAll(false);
+        const sessionId = ++state.playSessionId;
+        setStatus('active', '噪音測試中（3 秒）...');
+        audioEngine.startNoise(1.0);
+
+        const t = setTimeout(() => {
+          if (sessionId !== state.playSessionId) return;
+          audioEngine.stopNoise();
+          setStatus('', '噪音測試完成');
+        }, 3000);
+        state.timers.push(t);
+      }
+
+      function renderQuestionButtons() {
+        dom.questionGrid.innerHTML = '';
+        QUESTIONS.forEach((q) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-btn';
+          const isActive = state.currentItem && state.currentItem.id === q.id;
+          const isUsed = state.usedIds.has(q.id);
+
+          if (isActive) btn.classList.add('active');
+          else if (isUsed) btn.classList.add('used');
+
+          btn.innerHTML = `
+            <span>第 ${q.id} 題</span>
+            <span class="q-badge">${isActive ? '目前題目' : q.typeLabel}</span>
+          `;
+          btn.addEventListener('click', () => playItem(q));
+          dom.questionGrid.appendChild(btn);
+        });
+      }
+
+      function renderAnswerArea(item) {
+        dom.currentQTag.textContent = `（第 ${item.id} 題）`;
+        dom.answerScript.style.display = 'block';
+        dom.answerScript.textContent = `指令內容：「${item.text}」`;
+
+        dom.answerItems.innerHTML = '';
+        item.items.forEach((key) => {
+          const meta = ITEM_META[key];
+          if (!meta) return;
+          const chip = document.createElement('div');
+          chip.className = `item-chip ${meta.cls}`;
+          chip.innerHTML = `<span>${meta.icon}</span><span>${meta.label}</span>`;
+          dom.answerItems.appendChild(chip);
+        });
+      }
+
+      function pickRandomQuestion() {
+        let candidates = QUESTIONS.filter((q) => !state.usedIds.has(q.id) && q.id !== state.lastQuestionId);
+        if (candidates.length === 0) {
+          state.usedIds.clear();
+          candidates = QUESTIONS.filter((q) => q.id !== state.lastQuestionId);
+          showToast('8 題已全數出過，已自動開始新一輪！');
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        playItem(chosen);
+      }
+
+      function clearPresetHighlight() {
+        state.activePreset = '';
+        dom.presetBtns.forEach((b) => b.classList.remove('active'));
+      }
+
+      function applyDifficultyPreset(key) {
+        const preset = DIFFICULTY_PRESETS[key];
+        if (!preset) return;
+
+        state.activePreset = key;
+        state.speechVolume = preset.speechVolume;
+        state.noiseVolume = preset.noiseVolume;
+        state.speechRate = preset.speechRate;
+
+        const speechPct = Math.round(preset.speechVolume * 100);
+        const noisePct = Math.round(preset.noiseVolume * 100);
+
+        dom.sliderSpeechVol.value = String(speechPct);
+        dom.valSpeechVol.textContent = `${speechPct}%`;
+        dom.sliderNoiseVol.value = String(noisePct);
+        dom.valNoiseVol.textContent = `${noisePct}%`;
+        dom.sliderSpeechRate.value = String(preset.speechRate);
+        dom.valSpeechRate.textContent = `${preset.speechRate.toFixed(2)}x`;
+
+        audioEngine.updateVolume(state.noiseVolume);
+
+        dom.presetBtns.forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === key);
+        });
+
+        showToast(`已切換為【${preset.name}】：人聲 ${speechPct}% ／ 噪音 ${noisePct}% ／ 語速 ${preset.speechRate.toFixed(2)}x`);
+      }
+
+      dom.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyDifficultyPreset(btn.dataset.preset));
+      });
+
+      dom.toastClose.addEventListener('click', () => dom.toastBar.classList.remove('show'));
+      dom.btnRandom.addEventListener('click', pickRandomQuestion);
+      dom.btnReplay.addEventListener('click', () => {
+        if (state.currentItem) playItem(state.currentItem);
+      });
+      dom.btnStop.addEventListener('click', () => {
+        stopAll(true);
+        showToast('已停止播放');
+      });
+
+      dom.btnToggleAnswer.addEventListener('click', () => {
+        state.isAnswerHidden = !state.isAnswerHidden;
+        dom.answerBox.classList.toggle('hidden-mode', state.isAnswerHidden);
+        dom.btnToggleAnswer.textContent = state.isAnswerHidden ? '👁️ 顯示答案' : '👁️ 隱藏答案（防偷看）';
+      });
+
+      dom.btnClearUsed.addEventListener('click', () => {
+        state.usedIds.clear();
+        renderQuestionButtons();
+        showToast('已清除已出題標記');
+      });
+
+      dom.sliderSpeechVol.addEventListener('input', (e) => {
+        clearPresetHighlight();
+        const val = parseInt(e.target.value, 10);
+        state.speechVolume = val / 100;
+        dom.valSpeechVol.textContent = `${val}%`;
+      });
+
+      dom.sliderNoiseVol.addEventListener('input', (e) => {
+        clearPresetHighlight();
+        const val = parseInt(e.target.value, 10);
+        state.noiseVolume = val / 100;
+        dom.valNoiseVol.textContent = `${val}%`;
+        audioEngine.updateVolume(state.noiseVolume);
+      });
+
+      dom.sliderSpeechRate.addEventListener('input', (e) => {
+        clearPresetHighlight();
+        const val = parseFloat(e.target.value);
+        state.speechRate = val;
+        dom.valSpeechRate.textContent = `${val.toFixed(2)}x`;
+      });
+
+      dom.toggleBell.addEventListener('change', (e) => {
+        state.bellEnabled = e.target.checked;
+        if (!state.bellEnabled) {
+          clearTimeout(audioEngine.bellTimer);
+          audioEngine.bellTimer = null;
+        }
+      });
+
+      dom.toggleSharp.addEventListener('change', (e) => {
+        state.sharpEnabled = e.target.checked;
+      });
+
+      dom.selectVoice.addEventListener('change', (e) => {
+        state.selectedVoiceURI = e.target.value;
+      });
+
+      dom.btnTestNoise.addEventListener('click', testNoiseThreeSeconds);
+
+      function initApp() {
+        renderQuestionButtons();
+        populateVoices();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
