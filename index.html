@@ -322,7 +322,7 @@
     }
 
     /* ==========================================================================
-5. 關主核對答案區（五種學用品高對比色票）
+5. 關主核對答案區（四種學用品高對比色票）
        ========================================================================== */
     .answer-box {
       position: relative;
@@ -373,12 +373,6 @@
       background: var(--warning-soft);
       border-color: var(--warning);
       color: #6F4C20;
-    }
-
-    .chip-ruler {
-      background: var(--secondary-soft);
-      border-color: var(--secondary);
-      color: #2F4B3F;
     }
 
     .chip-eraser {
@@ -455,6 +449,11 @@
       background: var(--primary-soft);
     }
 
+    .q-btn.in-pool {
+      border-color: var(--primary);
+      background: #F8FAFC;
+    }
+
     .q-btn.used {
       background: #E6E1D8;
       color: var(--text-muted);
@@ -476,7 +475,7 @@
     }
 
     /* ==========================================================================
-7. 難度預設與混音微調（右欄）
+7. 年段難度預設與混音微調（右欄）
        ========================================================================== */
     .control-group {
       display: flex;
@@ -493,12 +492,12 @@
 
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
     .btn-preset {
-      padding: 11px 6px;
+      padding: 10px 8px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
@@ -508,7 +507,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       text-align: center;
       transition: all 0.18s ease;
     }
@@ -525,6 +524,20 @@
       box-shadow: 0 4px 12px rgba(76, 105, 126, 0.25);
     }
 
+    .btn-preset.preset-kinder.active {
+      border-color: var(--secondary);
+      background: var(--secondary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 113, 98, 0.25);
+    }
+
+    .btn-preset.preset-low.active {
+      border-color: var(--warning);
+      background: var(--warning);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(166, 121, 66, 0.25);
+    }
+
     .btn-preset.preset-high.active {
       border-color: var(--danger);
       background: var(--danger);
@@ -533,12 +546,12 @@
     }
 
     .preset-title {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 800;
     }
 
     .preset-meta {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       opacity: 0.92;
     }
@@ -713,7 +726,7 @@
         <div class="header-icon" aria-hidden="true">🎒</div>
         <div>
           <h1 class="header-title">聽覺超載體驗播放器（教室學用品實境版）</h1>
-          <div class="header-subtitle">特教宣導第二關：國語課本・數學課本・鉛筆・尺・橡皮擦</div>
+          <div class="header-subtitle">特教宣導第二關：國語課本・數學課本・鉛筆・橡皮擦</div>
         </div>
       </div>
       <div class="status-pill" id="status-pill">
@@ -766,7 +779,7 @@
 
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 8 組學用品題庫（1～5雙物品 / 6～8三物品）</h2>
+            <h2 class="card-title" id="question-grid-title">📋 目前鎖定【中年級】：隨機出題抽第 6～8 題</h2>
             <button type="button" class="btn btn-sm" id="btn-clear-used">
               🔄 清除已出題標記
             </button>
@@ -775,24 +788,28 @@
         </section>
       </div>
 
-      <!-- 右欄：難度預設與混音微調 -->
+      <!-- 右欄：年段難度預設與混音微調 -->
       <div class="column">
         <section class="card mixer-card">
           <div class="control-group">
             <div>
-              <div class="preset-label">🎯 一鍵切換難度預設（語速統一 1.00x）</div>
+              <div class="preset-label">🎯 依闖關年段切換難度（自動鎖定對應題號與音量）</div>
               <div class="preset-grid" id="preset-grid">
-                <button type="button" class="btn-preset" data-preset="low">
-                  <span class="preset-title">🌱 低難度</span>
-                  <span class="preset-meta">人聲80%・噪音75%</span>
+                <button type="button" class="btn-preset preset-kinder" data-preset="kinder">
+                  <span class="preset-title">🧸 幼兒難度（第 1～2 題）</span>
+                  <span class="preset-meta">1種・人聲95%・噪音55%</span>
+                </button>
+                <button type="button" class="btn-preset preset-low" data-preset="low">
+                  <span class="preset-title">🌱 低年級（第 3～5 題）</span>
+                  <span class="preset-meta">2種・人聲80%・噪音75%</span>
                 </button>
                 <button type="button" class="btn-preset active" data-preset="mid">
-                  <span class="preset-title">🔥 中難度</span>
-                  <span class="preset-meta">人聲65%・噪音100%</span>
+                  <span class="preset-title">🔥 中年級（第 6～8 題）</span>
+                  <span class="preset-meta">3種・人聲65%・噪音100%</span>
                 </button>
                 <button type="button" class="btn-preset preset-high" data-preset="high">
-                  <span class="preset-title">💀 高難度</span>
-                  <span class="preset-meta">人聲51%・噪音125%</span>
+                  <span class="preset-title">💀 高年級（第 6～8 題）</span>
+                  <span class="preset-meta">3種・人聲51%・噪音125%</span>
                 </button>
               </div>
             </div>
@@ -871,32 +888,63 @@
     (function () {
       'use strict';
 
-      // 五種學用品視覺定義（僅限：國語課本、數學課本、鉛筆、尺、橡皮擦）
+      // 四種學用品視覺定義（國語課本、數學課本、鉛筆、橡皮擦）
       const ITEM_META = {
         chinese: { label: '國語課本', icon: '📖', cls: 'chip-chinese' },
         math:    { label: '數學課本', icon: '📘', cls: 'chip-math' },
         pencil:  { label: '鉛筆',     icon: '✏️', cls: 'chip-pencil' },
-        ruler:   { label: '尺',       icon: '📏', cls: 'chip-ruler' },
         eraser:  { label: '橡皮擦',   icon: '🧽', cls: 'chip-eraser' }
       };
 
-      // 8 組題庫（第 1～5 題雙物品，第 6～8 題三物品，均不報數量）
+      // 8 組題庫：
+      // 第 1～2 題：幼兒難度（1 種物品：僅鉛筆、橡皮擦）
+      // 第 3～5 題：低年級（2 種物品）
+      // 第 6～8 題：中年級／高年級（3 種物品）
       const QUESTIONS = [
-        { id: 1, typeLabel: '雙物品', items: ['chinese', 'pencil'],          text: '請拿出國語課本和鉛筆。' },
-        { id: 2, typeLabel: '雙物品', items: ['math', 'ruler'],            text: '請拿出數學課本和尺。' },
-        { id: 3, typeLabel: '雙物品', items: ['pencil', 'eraser'],         text: '請拿出鉛筆和橡皮擦。' },
-        { id: 4, typeLabel: '雙物品', items: ['chinese', 'eraser'],        text: '請拿出國語課本和橡皮擦。' },
-        { id: 5, typeLabel: '雙物品', items: ['math', 'pencil'],           text: '請拿出數學課本和鉛筆。' },
-        { id: 6, typeLabel: '三物品', items: ['chinese', 'pencil', 'eraser'], text: '請拿出國語課本、鉛筆，還有橡皮擦。' },
-        { id: 7, typeLabel: '三物品', items: ['math', 'ruler', 'pencil'],  text: '請拿出數學課本、尺，還有鉛筆。' },
-        { id: 8, typeLabel: '三物品', items: ['chinese', 'math', 'ruler'], text: '請拿出國語課本、數學課本，還有尺。' }
+        { id: 1, typeLabel: '幼兒・鉛筆',   items: ['pencil'],                      text: '請拿出鉛筆。' },
+        { id: 2, typeLabel: '幼兒・橡皮擦', items: ['eraser'],                      text: '請拿出橡皮擦。' },
+        { id: 3, typeLabel: '低年級・2種',  items: ['chinese', 'pencil'],           text: '請拿出國語課本和鉛筆。' },
+        { id: 4, typeLabel: '低年級・2種',  items: ['math', 'eraser'],              text: '請拿出數學課本和橡皮擦。' },
+        { id: 5, typeLabel: '低年級・2種',  items: ['pencil', 'eraser'],            text: '請拿出鉛筆和橡皮擦。' },
+        { id: 6, typeLabel: '中高・3種',    items: ['chinese', 'pencil', 'eraser'], text: '請拿出國語課本、鉛筆，還有橡皮擦。' },
+        { id: 7, typeLabel: '中高・3種',    items: ['math', 'pencil', 'eraser'],    text: '請拿出數學課本、鉛筆，還有橡皮擦。' },
+        { id: 8, typeLabel: '中高・3種',    items: ['chinese', 'math', 'pencil'],   text: '請拿出國語課本、數學課本，還有鉛筆。' }
       ];
 
-      // 三段難度預設（語速統一 1.00x；低聲 80% 噪 75%、中聲 65% 噪 100%、高聲 51% 噪 125%）
+      // 四段年段難度預設（對應題號範圍與人聲／噪音比例）
       const DIFFICULTY_PRESETS = {
-        low:  { name: '低難度', speechVolume: 0.80, noiseVolume: 0.75, speechRate: 1.00 },
-        mid:  { name: '中難度', speechVolume: 0.65, noiseVolume: 1.00, speechRate: 1.00 },
-        high: { name: '高難度', speechVolume: 0.51, noiseVolume: 1.25, speechRate: 1.00 }
+        kinder: {
+          name: '幼兒難度',
+          rangeLabel: '第 1～2 題（鉛筆 / 橡皮擦）',
+          questionIds: [1, 2],
+          speechVolume: 0.95,
+          noiseVolume: 0.55,
+          speechRate: 1.00
+        },
+        low: {
+          name: '低年級',
+          rangeLabel: '第 3～5 題（2 種物品）',
+          questionIds: [3, 4, 5],
+          speechVolume: 0.80,
+          noiseVolume: 0.75,
+          speechRate: 1.00
+        },
+        mid: {
+          name: '中年級',
+          rangeLabel: '第 6～8 題（3 種物品）',
+          questionIds: [6, 7, 8],
+          speechVolume: 0.65,
+          noiseVolume: 1.00,
+          speechRate: 1.00
+        },
+        high: {
+          name: '高年級',
+          rangeLabel: '第 6～8 題（3 種物品）',
+          questionIds: [6, 7, 8],
+          speechVolume: 0.51,
+          noiseVolume: 1.25,
+          speechRate: 1.00
+        }
       };
 
       const state = {
@@ -908,6 +956,7 @@
         timers: [],
 
         activePreset: 'mid',
+        currentPoolTier: 'mid',
         noiseVolume: 1.00,
         speechVolume: 0.65,
         speechRate: 1.00,
@@ -936,6 +985,7 @@
         answerItems: document.getElementById('answer-items'),
         answerScript: document.getElementById('answer-script'),
 
+        questionGridTitle: document.getElementById('question-grid-title'),
         questionGrid: document.getElementById('question-grid'),
         btnClearUsed: document.getElementById('btn-clear-used'),
 
@@ -992,7 +1042,6 @@
             if (this.ctx.state === 'suspended') {
               this.ctx.resume();
             }
-            // 播放 1 幀無聲緩衝區，強制喚醒 iPad 硬體音訊通道
             const silentBuf = this.ctx.createBuffer(1, 1, 22050);
             const silentSrc = this.ctx.createBufferSource();
             silentSrc.buffer = silentBuf;
@@ -1517,7 +1566,6 @@
         const t1 = setTimeout(() => {
           if (sessionId !== state.playSessionId) return;
 
-          // 當人聲滑桿超過 100% 時，自動等比例壓低背景噪音增強人聲穿透力
           const duck = state.speechVolume > 1.0 ? Math.max(0.55, 1 - (state.speechVolume - 1) * 0.7) : 1.0;
           audioEngine.adjustDucking(duck);
 
@@ -1595,6 +1643,9 @@
       }
 
       function renderQuestionButtons() {
+        const tierPreset = DIFFICULTY_PRESETS[state.currentPoolTier] || DIFFICULTY_PRESETS.mid;
+        const activeIds = tierPreset.questionIds;
+
         dom.questionGrid.innerHTML = '';
         QUESTIONS.forEach((q) => {
           const btn = document.createElement('button');
@@ -1602,7 +1653,9 @@
           btn.className = 'q-btn';
           const isActive = state.currentItem && state.currentItem.id === q.id;
           const isUsed = state.usedIds.has(q.id);
+          const isInPool = activeIds.includes(q.id);
 
+          if (isInPool) btn.classList.add('in-pool');
           if (isActive) btn.classList.add('active');
           else if (isUsed) btn.classList.add('used');
 
@@ -1632,11 +1685,13 @@
       }
 
       function pickRandomQuestion() {
-        let candidates = QUESTIONS.filter((q) => !state.usedIds.has(q.id) && q.id !== state.lastQuestionId);
+        const tierPreset = DIFFICULTY_PRESETS[state.currentPoolTier] || DIFFICULTY_PRESETS.mid;
+        const pool = QUESTIONS.filter((q) => tierPreset.questionIds.includes(q.id));
+
+        let candidates = pool.filter((q) => !state.usedIds.has(q.id) && q.id !== state.lastQuestionId);
         if (candidates.length === 0) {
-          state.usedIds.clear();
-          candidates = QUESTIONS.filter((q) => q.id !== state.lastQuestionId);
-          showToast('8 題已全數出過，已自動開始新一輪！');
+          pool.forEach((q) => state.usedIds.delete(q.id));
+          candidates = pool.filter((q) => q.id !== state.lastQuestionId);
         }
         const chosen = candidates[Math.floor(Math.random() * candidates.length)];
         playItem(chosen);
@@ -1652,6 +1707,7 @@
         if (!preset) return;
 
         state.activePreset = key;
+        state.currentPoolTier = key;
         state.speechVolume = preset.speechVolume;
         state.noiseVolume = preset.noiseVolume;
         state.speechRate = preset.speechRate;
@@ -1672,7 +1728,10 @@
           b.classList.toggle('active', b.dataset.preset === key);
         });
 
-        showToast(`已切換為【${preset.name}】：人聲 ${speechPct}% ／ 噪音 ${noisePct}% ／ 語速 ${preset.speechRate.toFixed(2)}x`);
+        dom.questionGridTitle.textContent = `📋 目前鎖定【${preset.name}】：隨機出題抽${preset.rangeLabel}`;
+        renderQuestionButtons();
+
+        showToast(`已切換為【${preset.name}】：隨機出題鎖定${preset.rangeLabel}（人聲 ${speechPct}% ／ 噪音 ${noisePct}%）`);
       }
 
       dom.presetBtns.forEach((btn) => {
