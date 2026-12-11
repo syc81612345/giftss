@@ -6,7 +6,7 @@
   <title>聽覺超載體驗播放器（教室學用品實境版）</title>
   <style>
     /* ==========================================================================
-       1. 韓系極簡 × 高對比莫蘭迪色彩系統（100% 離線、無外部資源依賴）
+1. 韓系極簡 × 高對比莫蘭迪色彩系統（100% 離線、無外部資源依賴）
        ========================================================================== */
     :root {
       --bg-page: #E5DFD3;          /* 加深燕麥亞麻底色，提升卡片對比 */
@@ -71,7 +71,7 @@
     }
 
     /* ==========================================================================
-       2. 頂部標題與狀態列
+2. 頂部標題與狀態列
        ========================================================================== */
     .header {
       background: var(--bg-card);
@@ -191,7 +191,7 @@
     }
 
     /* ==========================================================================
-       3. 雙欄主版面
+3. 雙欄主版面
        ========================================================================== */
     .layout-grid {
       display: grid;
@@ -241,7 +241,7 @@
     }
 
     /* ==========================================================================
-       4. 主控按鈕
+4. 主控按鈕
        ========================================================================== */
     .primary-actions {
       display: grid;
@@ -322,7 +322,7 @@
     }
 
     /* ==========================================================================
-       5. 關主核對答案區（五種學用品高對比色票）
+5. 關主核對答案區（五種學用品高對比色票）
        ========================================================================== */
     .answer-box {
       position: relative;
@@ -425,7 +425,7 @@
     }
 
     /* ==========================================================================
-       6. 8 組題庫按鈕
+6. 8 組題庫按鈕
        ========================================================================== */
     .question-grid {
       display: grid;
@@ -476,7 +476,7 @@
     }
 
     /* ==========================================================================
-       7. 難度預設與混音微調（右欄）
+7. 難度預設與混音微調（右欄）
        ========================================================================== */
     .control-group {
       display: flex;
@@ -784,26 +784,26 @@
               <div class="preset-grid" id="preset-grid">
                 <button type="button" class="btn-preset" data-preset="low">
                   <span class="preset-title">🌱 低難度</span>
-                  <span class="preset-meta">人聲90%・噪音75%</span>
+                  <span class="preset-meta">人聲80%・噪音75%</span>
                 </button>
                 <button type="button" class="btn-preset active" data-preset="mid">
                   <span class="preset-title">🔥 中難度</span>
-                  <span class="preset-meta">人聲75%・噪音100%</span>
+                  <span class="preset-meta">人聲65%・噪音100%</span>
                 </button>
                 <button type="button" class="btn-preset preset-high" data-preset="high">
                   <span class="preset-title">💀 高難度</span>
-                  <span class="preset-meta">人聲61%・噪音125%</span>
+                  <span class="preset-meta">人聲51%・噪音125%</span>
                 </button>
               </div>
             </div>
 
-            <!-- 指令人聲音量（上限 150%，預設 75%） -->
+            <!-- 指令人聲音量（上限 150%，預設 65%） -->
             <div class="slider-row">
               <div class="slider-header">
                 <label for="slider-speech-vol">🗣️ 指令人聲音量（上限 150%）</label>
-                <span class="slider-val" id="val-speech-vol">75%</span>
+                <span class="slider-val" id="val-speech-vol">65%</span>
               </div>
-              <input type="range" id="slider-speech-vol" min="20" max="150" value="75" />
+              <input type="range" id="slider-speech-vol" min="20" max="150" value="65" />
             </div>
 
             <!-- 背景噪音音量（上限 150%，預設 100%） -->
@@ -892,11 +892,11 @@
         { id: 8, typeLabel: '三物品', items: ['chinese', 'math', 'ruler'], text: '請拿出國語課本、數學課本，還有尺。' }
       ];
 
-      // 三段難度預設（語速統一 1.00x；低噪 75%、中聲 75% 噪 100%、高聲 61% 噪 125%）
+      // 三段難度預設（語速統一 1.00x；低聲 80% 噪 75%、中聲 65% 噪 100%、高聲 51% 噪 125%）
       const DIFFICULTY_PRESETS = {
-        low:  { name: '低難度', speechVolume: 0.90, noiseVolume: 0.75, speechRate: 1.00 },
-        mid:  { name: '中難度', speechVolume: 0.75, noiseVolume: 1.00, speechRate: 1.00 },
-        high: { name: '高難度', speechVolume: 0.61, noiseVolume: 1.25, speechRate: 1.00 }
+        low:  { name: '低難度', speechVolume: 0.80, noiseVolume: 0.75, speechRate: 1.00 },
+        mid:  { name: '中難度', speechVolume: 0.65, noiseVolume: 1.00, speechRate: 1.00 },
+        high: { name: '高難度', speechVolume: 0.51, noiseVolume: 1.25, speechRate: 1.00 }
       };
 
       const state = {
@@ -909,7 +909,7 @@
 
         activePreset: 'mid',
         noiseVolume: 1.00,
-        speechVolume: 0.75,
+        speechVolume: 0.65,
         speechRate: 1.00,
         bellEnabled: true,
         sharpEnabled: true,
